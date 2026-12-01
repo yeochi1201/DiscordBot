@@ -7,6 +7,7 @@ import {
   Routes,
   SlashCommandBuilder 
 } from "discord.js";
+import "./db/database.js";
 
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.DISCORD_CLIENT_ID;
