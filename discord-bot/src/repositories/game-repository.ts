@@ -39,3 +39,13 @@ export function createGame(name: string, dueAt: string | null): Game {
         createdAt: new Date().toISOString(),
     };
 }
+
+export function getAllGames(): Game[] {
+    const rows = db.prepare(`
+        SELECT id, name, normalized_name, due_at, created_at
+        FROM games
+        ORDER BY name ASC
+    `).all() as Game[];
+    
+    return rows;
+}
