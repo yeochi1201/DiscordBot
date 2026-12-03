@@ -1,0 +1,15 @@
+import "dotenv/config";
+import Database from "better-sqlite3";
+import { mkdirSync } from "fs";
+import { dirname, resolve } from "node:path";
+
+const databasePath = process.env.DATABASE_PATH || "./data/discord-bot.sqlite";
+
+mkdirSync(dirname(resolve(databasePath)), { recursive: true });
+
+export const db = new Database(databasePath);
+
+db.pragma("foreign_keys = ON");
+db.pragma("journal_mode = WAL");
+
+console.log(`Database Connected : ${databasePath}`);
