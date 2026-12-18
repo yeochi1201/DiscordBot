@@ -31,7 +31,7 @@ export const gameAddCommand: BotCommand = {
       return;
     }
 
-    const game = createGame(name, null);
+    const game = createGame(name);
 
     await interaction.reply(
       `게임을 등록했습니다: **${game.name}**`,

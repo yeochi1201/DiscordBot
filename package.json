@@ -1,0 +1,10 @@
+{
+  "name": "stone-discord-bot-workspace",
+  "private": true,
+  "scripts": {
+    "check": "npm --prefix discord-bot run typecheck",
+    "build": "npm --prefix discord-bot run build",
+    "start": "npm --prefix discord-bot run build && npm --prefix discord-bot start",
+    "test": "npm --prefix discord-bot test"
+  }
+}
