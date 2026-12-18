@@ -5,7 +5,6 @@ import {
   GatewayIntentBits,
 } from "discord.js";
 import "./db/database.js";
-import { runMigrations } from "./db/migrations.js";
 import { registerCommands } from "./handlers/command-registration.js";
 import { registerInteractionHandler } from "./handlers/interaction-handler.js";
 import { registerRoomScheduler } from "./handlers/room-scheduler.js";
@@ -19,8 +18,6 @@ if (!token || !clientId || !guildId) {
     "DISCORD_TOKEN, DISCORD_CLIENT_ID, DISCORD_GUILD_ID must be set.",
   );
 }
-
-runMigrations();
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds],

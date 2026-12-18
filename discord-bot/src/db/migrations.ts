@@ -2,8 +2,9 @@ import { db } from "./database.js";
 
 const schemaVersion = 1;
 
-const createSchema = db.transaction(() => {
-  db.exec(`
+function createSchema(): void {
+  const migrate = db.transaction(() => {
+    db.exec(`
     CREATE TABLE IF NOT EXISTS members (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       discord_user_id TEXT NOT NULL UNIQUE,
@@ -114,8 +115,11 @@ const createSchema = db.transaction(() => {
     CREATE INDEX IF NOT EXISTS idx_room_members_member_id ON room_members (member_id);
     CREATE INDEX IF NOT EXISTS idx_room_target_members_member_id ON room_target_members (member_id);
     CREATE INDEX IF NOT EXISTS idx_room_target_tags_tag_id ON room_target_tags (tag_id);
-  `);
-});
+    `);
+  });
+
+  migrate();
+}
 
 export function runMigrations(): void {
   db.exec(`

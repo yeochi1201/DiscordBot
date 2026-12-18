@@ -16,6 +16,8 @@ export type Member = {
     role: "SUPER_ADMIN" | "ADMIN" | "MEMBER" | "GUEST";
 }
 
+export type MemberRole = Member["role"];
+
 const findByName = db.prepare(`
     SELECT id, name, description, discord_channel_id, is_active, created_at
     FROM games
@@ -34,6 +36,17 @@ const insertMember = db.prepare(`
 
 const findMemberByDiscordId = db.prepare(`
     SELECT id, discord_user_id AS discordUserId, nickname, role
+    FROM members
+    WHERE discord_user_id = ?
+`);
+
+const findMemberByDiscordUserId = db.prepare(`
+    SELECT
+        id,
+        discord_user_id AS discordUserId,
+        nickname,
+        role,
+        is_active AS isActive
     FROM members
     WHERE discord_user_id = ?
 `);
@@ -67,6 +80,77 @@ export function getAllGames(): Game[] {
 export function ensureMember(discordUserId: string, nickname: string): Member {
     insertMember.run(discordUserId, nickname, new Date().toISOString());
     return findMemberByDiscordId.get(discordUserId) as Member;
+}
+
+export function getMembers(): Array<Member & { isActive: boolean }> {
+    return db.prepare(`
+        SELECT
+            id,
+            discord_user_id AS discordUserId,
+            nickname,
+            role,
+            is_active AS isActive
+        FROM members
+        ORDER BY is_active DESC, nickname ASC
+    `).all() as Array<Member & { isActive: boolean }>;
+}
+
+export function getMemberById(memberId: number): (Member & { isActive: boolean }) | undefined {
+    return db.prepare(`
+        SELECT
+            id,
+            discord_user_id AS discordUserId,
+            nickname,
+            role,
+            is_active AS isActive
+        FROM members
+        WHERE id = ?
+    `).get(memberId) as (Member & { isActive: boolean }) | undefined;
+}
+
+export function getMemberByDiscordUserId(
+    discordUserId: string,
+): (Member & { isActive: boolean }) | undefined {
+    return findMemberByDiscordUserId.get(discordUserId) as
+        | (Member & { isActive: boolean })
+        | undefined;
+}
+
+export function createMember(
+    discordUserId: string,
+    nickname: string,
+    role: MemberRole,
+): Member {
+    const result = db.prepare(`
+        INSERT INTO members (discord_user_id, nickname, role, joined_at)
+        VALUES (?, ?, ?, ?)
+    `).run(discordUserId, nickname, role, new Date().toISOString());
+
+    return getMemberById(result.lastInsertRowid as number) as Member;
+}
+
+export function updateMember(
+    memberId: number,
+    nickname: string,
+    role: MemberRole,
+): boolean {
+    const result = db.prepare(`
+        UPDATE members
+        SET nickname = ?, role = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    `).run(nickname, role, memberId);
+
+    return result.changes > 0;
+}
+
+export function deactivateMember(memberId: number): boolean {
+    const result = db.prepare(`
+        UPDATE members
+        SET is_active = 0, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    `).run(memberId);
+
+    return result.changes > 0;
 }
 
 export type RoomStatus =

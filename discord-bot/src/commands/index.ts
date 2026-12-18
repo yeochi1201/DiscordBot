@@ -5,6 +5,8 @@ import {
   roomJoinCommand,
   roomStatusCommand,
 } from "./room-api.js";
+import { roomPanelCommand } from "./room-ui.js";
+import { memberPanelCommand } from "./member-ui.js";
 import type { BotCommand } from "./types.js";
 
 export const commands: BotCommand[] = [
@@ -14,4 +16,6 @@ export const commands: BotCommand[] = [
   roomCreateCommand,
   roomJoinCommand,
   roomStatusCommand,
+  roomPanelCommand,
+  memberPanelCommand,
 ];
